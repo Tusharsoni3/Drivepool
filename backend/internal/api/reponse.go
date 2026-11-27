@@ -14,3 +14,8 @@ func writeJSON(w http.ResponseWriter, status int , data any) {
 		log.Printf("writeJSON : encode failed : %v",err)
 	}
 }
+
+
+func writeError(w http.ResponseWriter, status int, message string) {
+	writeJSON(w, status, map[string]string{"error": message})
+}

@@ -8,14 +8,12 @@ import (
 )
 
 // health reports whether the app and its database are working.
-// It returns 200 when everything is fine and 503 when the database is unreachable.
+// 200 when everything is fine, 503 when the database is unreachable.
 func (s *Server) health(w http.ResponseWriter, r *http.Request) {
-	// Derive from the request context: it is cancelled if the client disconnects.
 	ctx, cancel := context.WithTimeout(r.Context(), 2*time.Second)
 	defer cancel()
 
-	if err := s.db.Ping(ctx); err != nil {
-		// Log the real reason on the server, but don't leak details to the client.
+	if err := s.pingDB(ctx); err != nil {
 		log.Printf("health: database ping failed: %v", err)
 		writeJSON(w, http.StatusServiceUnavailable, map[string]string{
 			"status":   "degraded",
@@ -28,4 +26,13 @@ func (s *Server) health(w http.ResponseWriter, r *http.Request) {
 		"status":   "ok",
 		"database": "up",
 	})
+}
+
+// pingDB reaches through GORM to the underlying *sql.DB to check the connection.
+func (s *Server) pingDB(ctx context.Context) error {
+	sqlDB, err := s.db.DB()
+	if err != nil {
+		return err
+	}
+	return sqlDB.PingContext(ctx)
 }

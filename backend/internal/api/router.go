@@ -4,14 +4,14 @@ import (
 	"net/http"
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
-	"github.com/jackc/pgx/v5/pgxpool"
+	"gorm.io/gorm"
 )
 
 type Server struct {
-	db *pgxpool.Pool
+	db *gorm.DB
 }
 
-func NewRouter(db *pgxpool.Pool) http.Handler{
+func NewRouter(db *gorm.DB) http.Handler{
 	s := &Server{db: db}
 	router := chi.NewRouter()
 	router.Use(middleware.RequestID)
@@ -19,6 +19,8 @@ func NewRouter(db *pgxpool.Pool) http.Handler{
 	router.Use(middleware.Recoverer)
 
 	router.Get("/health",s.health)
+	router.Get("/accounts",s.listAccounts)
+	
 	return router
 }
 
