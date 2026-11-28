@@ -62,7 +62,7 @@ func run() error {
 
 	serverErr := make(chan error, 1)
 	go func() {
-		log.Printf("server listening on %s", srv.Addr)
+		log.Printf("server listening on %s",  srv.Addr)
 		serverErr <- srv.ListenAndServe()
 	}()
 
@@ -75,5 +75,5 @@ func run() error {
 
 	shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
-	return srv.Shutdown(shutdownCtx)
+	return srv.Shutdown(shutdownCtx) // data connection and data storage completed
 }
